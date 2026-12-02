@@ -411,4 +411,24 @@ button { font: inherit; color: inherit; }
   background: color-mix(in srgb, #e8890c 16%, var(--bg)); color: #8a5300; font-size: 13px; padding: 8px 16px;
   border-bottom: 1px solid color-mix(in srgb, #e8890c 35%, var(--bg));
 }
-.offline #status, .offline .side-actions, .offline #import-btn, .offline #toggle-checked { display: none; }
+.offline #status, .offline .side-actions, .offline #import-btn, .offline #notify-btn, .offline #toggle-checked { display: none; }
+
+/* ---------- 通知の設定 */
+.notify-modal { max-width: 440px; }
+.notify-body { padding: 0 16px; overflow-y: auto; font-size: 14px; }
+.notify-section { margin-bottom: 14px; }
+.notify-section h3 { font-size: 13px; color: var(--text-sub); margin: 4px 0 8px; font-weight: 600; }
+.notify-status { margin-bottom: 8px; line-height: 1.6; }
+.notify-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.notify-sub { font-size: 12px; color: var(--text-sub); line-height: 1.6; margin: 2px 0 6px 26px; }
+.notify-foot, .notify-devices { margin: 12px 0 0; }
+.notify-devices { margin-top: 0; }
+.notify-check { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 8px; }
+.notify-check input { width: 18px; height: 18px; margin: 0; }
+.notify-opts { display: flex; align-items: center; gap: 10px; margin: 0 0 6px 26px; flex-wrap: wrap; }
+.notify-opts .notify-check { margin-top: 0; }
+.notify-opts.off { opacity: 0.45; pointer-events: none; }
+.notify-time, .notify-select {
+  font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text);
+}
+.notify-error { color: var(--danger); font-size: 13px; margin-bottom: 10px; line-height: 1.6; word-break: break-word; }

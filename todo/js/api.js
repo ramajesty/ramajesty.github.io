@@ -177,6 +177,25 @@ export function createApi() {
       return data.signedUrl;
     },
 
+    // ---- 通知
+    async getNotifySettings() {
+      return must(await sb.from('notify_settings').select('*').maybeSingle());
+    },
+    async saveNotifySettings(row) { must(await sb.from('notify_settings').upsert(row)); },
+    listPushSubscriptions: async () => must(await sb.from('push_subscriptions').select('id,endpoint,label,created_at').order('created_at')),
+    async savePushSubscription(row) { must(await sb.from('push_subscriptions').upsert(row, { onConflict: 'endpoint' })); },
+    async deletePushSubscription(endpoint) { must(await sb.from('push_subscriptions').delete().eq('endpoint', endpoint)); },
+    // Edge Function「notify」を呼ぶ(action: 'key' | 'test')
+    async callNotify(action) {
+      const { data, error } = await sb.functions.invoke('notify', { body: { action } });
+      if (error) {
+        let msg = error.message;
+        try { msg = (await error.context.json()).error || msg; } catch {}
+        throw new Error(msg);
+      }
+      return data;
+    },
+
     // ---- リアルタイム同期
     subscribe(onChange, onStatus) {
       const ch = sb.channel('db-changes');
