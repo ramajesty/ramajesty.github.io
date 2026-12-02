@@ -3,6 +3,7 @@ import { initAttachments } from './attachments.js';
 import * as outline from './outline.js';
 import * as library from './library.js';
 import { showShortcuts } from './help.js';
+import { showNotifySettings, listenNotificationClicks } from './notify.js';
 import * as views from './views.js';
 import { initImporter, showImporter } from './importer.js';
 import { cacheClear } from './cache.js';
@@ -330,6 +331,8 @@ function setupChrome(user) {
   $('new-folder').onclick = () => library.newFolder();
   $('help-btn').onclick = showShortcuts;
   $('import-btn').onclick = showImporter;
+  $('notify-btn').onclick = () => showNotifySettings(api);
+  listenNotificationClicks();
   addEventListener('keydown', (e) => {
     if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.altKey) return;
     const run = (fn) => { e.preventDefault(); fn(); };

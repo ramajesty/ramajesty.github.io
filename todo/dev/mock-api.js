@@ -110,6 +110,25 @@ export function createMockApi() {
       return Object.fromEntries(paths.filter((p) => files.has(p)).map((p) => [p, URL.createObjectURL(files.get(p))]));
     },
     async downloadUrl(path) { return URL.createObjectURL(files.get(path) ?? new Blob(['missing'])); },
+    // 通知: 設定と端末登録は localStorage に、テスト通知はこのブラウザに直接出す
+    async getNotifySettings() { await delay(); return db.notify?.settings ? { ...db.notify.settings } : null; },
+    async saveNotifySettings(row) { db.notify ||= { subs: {} }; db.notify.settings = { ...db.notify.settings, ...row }; save(); await delay(); },
+    async listPushSubscriptions() { await delay(); return Object.values(db.notify?.subs ?? {}); },
+    async savePushSubscription(row) {
+      db.notify ||= { subs: {} };
+      db.notify.subs[row.endpoint] = { id: row.endpoint, created_at: now(), ...row }; save(); await delay();
+    },
+    async deletePushSubscription(endpoint) { delete db.notify?.subs[endpoint]; save(); await delay(); },
+    async callNotify(action) {
+      await delay();
+      if (action === 'key') return { publicKey: 'BF08Z5u0idQKcWlO6HMpr4mHYGXqXSVzlKNNwuYWFrm8fWJKRr4fJQEHy3iqlWXHCG34-uBqna6ezegcIoQf-T4' };
+      const devices = Object.keys(db.notify?.subs ?? {}).length;
+      if (devices) {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification('🔔 テスト通知', { body: 'この端末で通知を受け取れます', tag: 'test', data: { url: `${location.origin}${location.pathname}${location.search}#/due` } });
+      }
+      return { ok: true, sent: devices, devices };
+    },
     subscribe(onChange, onStatus) {
       listeners.push(onChange);
       setTimeout(() => onStatus?.('SUBSCRIBED'), 10);
